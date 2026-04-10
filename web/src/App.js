@@ -3,6 +3,9 @@ import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from "react
 import RegisterPage from "./pages/RegisterPage";
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
+import ExpensesPage from "./pages/ExpensesPage";
+import GroupsPage from "./pages/GroupsPage";
+import GroupDetailPage from "./pages/GroupDetailPage";
 import "./App.css";
 
 function NavBar({ loggedInUser, onLogout }) {
@@ -26,10 +29,15 @@ function NavBar({ loggedInUser, onLogout }) {
                 </div>
             ) : (
                 <div className="navbar-user">
+                    <div className="navbar-links" style={{ marginRight: "16px" }}>
+                        <Link to="/dashboard" className="navbar-link">Dashboard</Link>
+                        <Link to="/expenses" className="navbar-link">Expenses</Link>
+                        <Link to="/groups" className="navbar-link">Groups</Link>
+                    </div>
                     <div className="navbar-user-badge">
-                        {/* <div className="navbar-avatar">
-                            {loggedInUser.charAt(0).toUpperCase()} ----------Avatar, later update
-                        </div> */}
+                        <div className="navbar-avatar">
+                            {loggedInUser.charAt(0).toUpperCase()}
+                        </div>
                         <span className="navbar-username">{loggedInUser}</span>
                     </div>
                     <button className="navbar-logout-btn" onClick={handleLogout}>
@@ -51,6 +59,10 @@ function App() {
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/login" element={<LoginPage onLogin={setLoggedInUser} />} />
                 <Route path="/dashboard" element={<DashboardPage username={loggedInUser} />} />
+                <Route path="/expenses" element={<ExpensesPage username={loggedInUser} />} />
+                <Route path="/groups" element={<GroupsPage username={loggedInUser} />} />
+                <Route path="/groups/:id" element={<GroupDetailPage username={loggedInUser} />} />
+                <Route path="/" element={<LoginPage onLogin={setLoggedInUser} />} />
             </Routes>
         </Router>
     );
