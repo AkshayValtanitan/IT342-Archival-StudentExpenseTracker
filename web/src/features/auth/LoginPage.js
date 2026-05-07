@@ -50,7 +50,6 @@ const LoginPage = ({ onLogin }) => {
                             placeholder="Enter your email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            required
                             className="login-page-input"
                         />
                     </div>
@@ -61,7 +60,6 @@ const LoginPage = ({ onLogin }) => {
                             placeholder="Enter your password"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            required
                             className="login-page-input"
                         />
                     </div>

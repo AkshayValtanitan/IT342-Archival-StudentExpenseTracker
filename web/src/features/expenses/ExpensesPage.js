@@ -181,16 +181,16 @@ const ExpensesPage = ({ username }) => {
                         <form onSubmit={handleSubmit} className="exp-modal-form">
                             <div className="exp-form-group">
                                 <label>Description</label>
-                                <input type="text" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} required />
+                                <input type="text" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
                             </div>
                             <div className="exp-form-row">
                                 <div className="exp-form-group">
                                     <label>Amount (₱)</label>
-                                    <input type="number" step="0.01" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} required />
+                                    <input type="number" step="0.01" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} />
                                 </div>
                                 <div className="exp-form-group">
                                     <label>Date</label>
-                                    <input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} required />
+                                    <input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} />
                                 </div>
                             </div>
                             <div className="exp-form-group">
@@ -210,7 +210,7 @@ const ExpensesPage = ({ username }) => {
                             {form.type === "GROUP" && (
                                 <div className="exp-form-group">
                                     <label>Group</label>
-                                    <select value={form.groupId} onChange={e => setForm({ ...form, groupId: e.target.value })} required>
+                                    <select value={form.groupId} onChange={e => setForm({ ...form, groupId: e.target.value })}>
                                         <option value="">Select group</option>
                                         {groups.map(g => <option key={g.id} value={g.id}>{g.name}</option>)}
                                     </select>

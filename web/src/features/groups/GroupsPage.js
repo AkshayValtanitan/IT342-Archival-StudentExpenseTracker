@@ -91,7 +91,7 @@ const GroupsPage = ({ username }) => {
                         <form onSubmit={handleCreate} className="grp-modal-form">
                             <div className="grp-form-group">
                                 <label>Group Name</label>
-                                <input type="text" value={groupName} onChange={e => setGroupName(e.target.value)} placeholder="e.g. Boarding House Bills" required />
+                                <input type="text" value={groupName} onChange={e => setGroupName(e.target.value)} placeholder="e.g. Boarding House Bills" />
                             </div>
                             <div className="grp-modal-actions">
                                 <button type="button" className="grp-cancel-btn" onClick={() => setShowModal(false)}>Cancel</button>

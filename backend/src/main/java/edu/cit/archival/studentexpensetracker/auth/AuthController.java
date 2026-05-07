@@ -60,7 +60,8 @@ public class AuthController {
         String email = request.getEmail();
         String password = request.getPassword();
 
-        if (email == null || password == null) {
+        if (email == null || email.trim().isEmpty() ||
+        password == null || password.trim().isEmpty()) {
             return ResponseEntity.badRequest()
                     .body(new ApiResponse(false, "Email and password are required"));
         }

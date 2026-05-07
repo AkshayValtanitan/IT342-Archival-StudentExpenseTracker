@@ -213,7 +213,6 @@ const GroupDetailPage = ({ username }) => {
                             placeholder="Invite member by email"
                             value={memberEmail}
                             onChange={e => setMemberEmail(e.target.value)}
-                            required
                         />
                         <button type="submit">Invite</button>
                     </form>
@@ -250,16 +249,16 @@ const GroupDetailPage = ({ username }) => {
                         <form onSubmit={handleExpenseSubmit} className="gd-modal-form">
                             <div className="gd-form-group">
                                 <label>Description</label>
-                                <input type="text" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} required />
+                                <input type="text" value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} />
                             </div>
                             <div className="gd-form-row">
                                 <div className="gd-form-group">
                                     <label>Amount (₱)</label>
-                                    <input type="number" step="0.01" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} required />
+                                    <input type="number" step="0.01" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} />
                                 </div>
                                 <div className="gd-form-group">
                                     <label>Date</label>
-                                    <input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} required />
+                                    <input type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} />
                                 </div>
                             </div>
                             <div className="gd-form-group">

@@ -42,7 +42,6 @@ const RegisterPage = () => {
                             placeholder="Enter your full name"
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            required
                             className="register-input"
                         />
                     </div>
@@ -53,7 +52,6 @@ const RegisterPage = () => {
                             placeholder="Enter your email"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
-                            required
                             className="register-input"
                         />
                     </div>
@@ -64,7 +62,6 @@ const RegisterPage = () => {
                             placeholder="Min. 6 characters"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            required
                             className="register-input"
                         />
                     </div>
