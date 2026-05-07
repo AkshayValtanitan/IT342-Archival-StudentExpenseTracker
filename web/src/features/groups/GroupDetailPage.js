@@ -11,8 +11,12 @@ const GroupDetailPage = ({ username }) => {
     const [group, setGroup] = useState(null);
     const [expenses, setExpenses] = useState([]);
     const [categories, setCategories] = useState([]);
+    const [currentUser, setCurrentUser] = useState(null);
     const [memberEmail, setMemberEmail] = useState("");
     const [showExpModal, setShowExpModal] = useState(false);
+    const [showRemoveModal, setShowRemoveModal] = useState(false);
+    const [showLeaveModal, setShowLeaveModal] = useState(false);
+    const [memberToRemove, setMemberToRemove] = useState(null);
     const [editTarget, setEditTarget] = useState(null);
     const [message, setMessage] = useState("");
     const [memberMessage, setMemberMessage] = useState("");
@@ -27,16 +31,16 @@ const GroupDetailPage = ({ username }) => {
 
     const fetchAll = async () => {
         try {
-            const [grpRes, expRes, catRes] = await Promise.all([
+            const [grpRes, expRes, catRes, userRes] = await Promise.all([
                 axios.get(`${API}/api/groups/${id}`, { withCredentials: true }),
                 axios.get(`${API}/api/expenses`, { withCredentials: true }),
                 axios.get(`${API}/api/categories`, { withCredentials: true }),
+                axios.get(`${API}/api/user/me`, { withCredentials: true }),
             ]);
             if (grpRes.data.success) setGroup(grpRes.data.data);
-            if (expRes.data.success) {
-                setExpenses(expRes.data.data.filter(e => e.groupId == id));
-            }
+            if (expRes.data.success) setExpenses(expRes.data.data.filter(e => e.groupId == id));
             if (catRes.data.success) setCategories(catRes.data.data);
+            if (userRes.data.success) setCurrentUser(userRes.data.data);
         } catch (err) {
             setMessage("Failed to load group.");
         }
@@ -78,7 +82,6 @@ const GroupDetailPage = ({ username }) => {
     };
 
     const handleDeleteExpense = async (expId) => {
-        if (!window.confirm("Delete this expense?")) return;
         try {
             await axios.delete(`${API}/api/expenses/${expId}`, { withCredentials: true });
             fetchAll();
@@ -87,28 +90,45 @@ const GroupDetailPage = ({ username }) => {
         }
     };
 
-    const handleAddMember = async (e) => {
+    const handleInvite = async (e) => {
         e.preventDefault();
         try {
-            await axios.post(`${API}/api/groups/${id}/members`, { email: memberEmail }, { withCredentials: true });
+            await axios.post(`${API}/api/groups/${id}/invite`, { email: memberEmail }, { withCredentials: true });
             setMemberEmail("");
-            setMemberMessage("Member added successfully.");
-            fetchAll();
+            setMemberMessage("Invite sent successfully!");
         } catch (err) {
-            setMemberMessage(err.response?.data?.message || "Failed to add member.");
+            setMemberMessage(err.response?.data?.message || "Failed to send invite.");
         }
     };
 
-    const handleRemoveMember = async (userId) => {
-        if (!window.confirm("Remove this member?")) return;
+    const confirmRemoveMember = (member) => {
+        setMemberToRemove(member);
+        setShowRemoveModal(true);
+    };
+
+    const handleRemoveMember = async () => {
         try {
-            await axios.delete(`${API}/api/groups/${id}/members/${userId}`, { withCredentials: true });
+            await axios.delete(`${API}/api/groups/${id}/members/${memberToRemove.id}`, { withCredentials: true });
+            setShowRemoveModal(false);
+            setMemberToRemove(null);
             fetchAll();
         } catch (err) {
             setMemberMessage(err.response?.data?.message || "Failed to remove member.");
+            setShowRemoveModal(false);
         }
     };
 
+    const handleLeaveGroup = async () => {
+        try {
+            await axios.delete(`${API}/api/groups/${id}/leave`, { withCredentials: true });
+            navigate("/groups");
+        } catch (err) {
+            setMessage(err.response?.data?.message || "Failed to leave group.");
+            setShowLeaveModal(false);
+        }
+    };
+
+    const isCreator = group && currentUser && group.createdBy === currentUser.name;
     const total = expenses.reduce((sum, e) => sum + parseFloat(e.amount), 0);
 
     if (!group) return <div className="gd-container"><p className="gd-message">{message || "Loading..."}</p></div>;
@@ -122,7 +142,14 @@ const GroupDetailPage = ({ username }) => {
                     <h2 className="gd-title">{group.name}</h2>
                     <p className="gd-sub">Created by {group.createdBy} · {group.members?.length} members</p>
                 </div>
-                <button className="gd-add-btn" onClick={openAdd}>+ Add Expense</button>
+                <div style={{ display: "flex", gap: "10px" }}>
+                    <button className="gd-add-btn" onClick={openAdd}>+ Add Expense</button>
+                    {!isCreator && (
+                        <button className="gd-leave-btn" onClick={() => setShowLeaveModal(true)}>
+                            Leave Group
+                        </button>
+                    )}
+                </div>
             </div>
 
             {message && <p className="gd-error">{message}</p>}
@@ -173,17 +200,22 @@ const GroupDetailPage = ({ username }) => {
                 {/* Members */}
                 <div className="gd-card">
                     <h3 className="gd-card-title">Members</h3>
-                    {memberMessage && <p className="gd-member-msg">{memberMessage}</p>}
 
-                    <form onSubmit={handleAddMember} className="gd-add-member">
+                    {memberMessage && (
+                        <p className={`gd-member-msg ${memberMessage.includes("sent") || memberMessage.includes("success") ? "success" : "error"}`}>
+                            {memberMessage}
+                        </p>
+                    )}
+
+                    <form onSubmit={handleInvite} className="gd-add-member">
                         <input
                             type="email"
-                            placeholder="Add member by email"
+                            placeholder="Invite member by email"
                             value={memberEmail}
                             onChange={e => setMemberEmail(e.target.value)}
                             required
                         />
-                        <button type="submit">Add</button>
+                        <button type="submit">Invite</button>
                     </form>
 
                     <ul className="gd-members-list">
@@ -191,17 +223,26 @@ const GroupDetailPage = ({ username }) => {
                             <li key={m.id} className="gd-member-item">
                                 <div className="gd-member-avatar">{m.name.charAt(0).toUpperCase()}</div>
                                 <div>
-                                    <div className="gd-member-name">{m.name}</div>
+                                    <div className="gd-member-name">
+                                        {m.name}
+                                        {group.createdBy === m.name && (
+                                            <span className="gd-creator-badge">Owner</span>
+                                        )}
+                                    </div>
                                     <div className="gd-member-email">{m.email}</div>
                                 </div>
-                                <button className="gd-remove-btn" onClick={() => handleRemoveMember(m.id)}>Remove</button>
+                                {isCreator && group.createdBy !== m.name && (
+                                    <button className="gd-remove-btn" onClick={() => confirmRemoveMember(m)}>
+                                        Remove
+                                    </button>
+                                )}
                             </li>
                         ))}
                     </ul>
                 </div>
             </div>
 
-            {/* Expense modal */}
+            {/* Expense Modal */}
             {showExpModal && (
                 <div className="gd-modal-overlay" onClick={() => setShowExpModal(false)}>
                     <div className="gd-modal" onClick={e => e.stopPropagation()}>
@@ -233,6 +274,40 @@ const GroupDetailPage = ({ username }) => {
                                 <button type="submit" className="gd-submit-btn">{editTarget ? "Update" : "Save"}</button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Remove Member Modal */}
+            {showRemoveModal && memberToRemove && (
+                <div className="gd-modal-overlay" onClick={() => setShowRemoveModal(false)}>
+                    <div className="gd-modal gd-confirm-modal" onClick={e => e.stopPropagation()}>
+                        <div className="gd-confirm-icon">⚠️</div>
+                        <h3 className="gd-modal-title">Remove Member</h3>
+                        <p className="gd-confirm-text">
+                            Are you sure you want to remove <strong>{memberToRemove.name}</strong> from this group?
+                        </p>
+                        <div className="gd-modal-actions">
+                            <button className="gd-cancel-btn" onClick={() => setShowRemoveModal(false)}>Cancel</button>
+                            <button className="gd-danger-btn" onClick={handleRemoveMember}>Remove</button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Leave Group Modal */}
+            {showLeaveModal && (
+                <div className="gd-modal-overlay" onClick={() => setShowLeaveModal(false)}>
+                    <div className="gd-modal gd-confirm-modal" onClick={e => e.stopPropagation()}>
+                        <div className="gd-confirm-icon">🚪</div>
+                        <h3 className="gd-modal-title">Leave Group</h3>
+                        <p className="gd-confirm-text">
+                            Are you sure you want to leave <strong>{group.name}</strong>? You will lose access to all group expenses.
+                        </p>
+                        <div className="gd-modal-actions">
+                            <button className="gd-cancel-btn" onClick={() => setShowLeaveModal(false)}>Cancel</button>
+                            <button className="gd-danger-btn" onClick={handleLeaveGroup}>Leave</button>
+                        </div>
                     </div>
                 </div>
             )}

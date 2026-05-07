@@ -226,3 +226,61 @@
     .dash-stats { grid-template-columns: 1fr 1fr; }
     .dash-grid { grid-template-columns: 1fr; }
 }
+
+.dash-invites {
+    background: #fff;
+    border: 1px solid #E8E6E0;
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.dash-invite-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #F5F3EE;
+}
+
+.dash-invite-item:last-child { border-bottom: none; }
+
+.dash-invite-group {
+    font-size: 14px;
+    font-weight: 600;
+    color: #1A1A1A;
+    margin-bottom: 2px;
+}
+
+.dash-invite-meta { font-size: 12px; color: #aaa; }
+
+.dash-invite-actions { display: flex; gap: 8px; }
+
+.dash-accept-btn {
+    padding: 7px 16px;
+    background: #2D5016;
+    color: #fff;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.dash-accept-btn:hover { background: #3a6620; }
+
+.dash-decline-btn {
+    padding: 7px 16px;
+    background: #FDECEA;
+    color: #C0392B;
+    border: 1px solid rgba(192,57,43,0.15);
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+}
+
+.dash-decline-btn:hover { background: #FADBD8; }

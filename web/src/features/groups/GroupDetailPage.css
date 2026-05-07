@@ -380,3 +380,74 @@
 @media (max-width: 768px) {
     .gd-grid { grid-template-columns: 1fr; }
 }
+
+.gd-leave-btn {
+    padding: 10px 20px;
+    background: #FDECEA;
+    color: #C0392B;
+    border: 1px solid rgba(192,57,43,0.2);
+    border-radius: 9px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s;
+}
+
+.gd-leave-btn:hover { background: #FADBD8; }
+
+.gd-creator-badge {
+    display: inline-flex;
+    margin-left: 8px;
+    padding: 2px 8px;
+    background: #F0F7E8;
+    color: #2D5016;
+    border-radius: 99px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.gd-confirm-modal {
+    text-align: center;
+    max-width: 380px;
+}
+
+.gd-confirm-icon {
+    font-size: 40px;
+    margin-bottom: 16px;
+}
+
+.gd-confirm-text {
+    font-size: 14px;
+    color: #666;
+    margin-bottom: 8px;
+    line-height: 1.6;
+}
+
+.gd-danger-btn {
+    flex: 1;
+    padding: 12px;
+    background: #C0392B;
+    border: none;
+    border-radius: 9px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.18s;
+}
+
+.gd-danger-btn:hover { background: #a93226; }
+
+.gd-member-msg.success {
+    background: #F0F7E8;
+    border: 1px solid rgba(107,155,55,0.2);
+    color: #2D5016;
+}
+
+.gd-member-msg.error {
+    background: #FDECEA;
+    border: 1px solid rgba(192,57,43,0.2);
+    color: #C0392B;
+}

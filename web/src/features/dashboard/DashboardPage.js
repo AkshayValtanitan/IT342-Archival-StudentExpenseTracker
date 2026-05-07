@@ -12,23 +12,40 @@ const DashboardPage = ({ username }) => {
     const [message, setMessage] = useState("");
     const navigate = useNavigate();
 
+    const [invites, setInvites] = useState([]);
+
     useEffect(() => {
         if (!username) { setMessage("You must be logged in."); return; }
         fetchAll();
     }, [username]);
 
     const fetchAll = async () => {
+    try {
+        const [userRes, expRes, grpRes, invRes] = await Promise.all([
+            axios.get(`${API}/api/user/me`, { withCredentials: true }),
+            axios.get(`${API}/api/expenses`, { withCredentials: true }),
+            axios.get(`${API}/api/groups`, { withCredentials: true }),
+            axios.get(`${API}/api/groups/invites`, { withCredentials: true }),
+        ]);
+        if (userRes.data.success) setUser(userRes.data.data);
+        if (expRes.data.success) setExpenses(expRes.data.data);
+        if (grpRes.data.success) setGroups(grpRes.data.data);
+        if (invRes.data.success) setInvites(invRes.data.data);
+    } catch (err) {
+        setMessage("Failed to load dashboard.");
+    }
+};
+
+    const handleInviteResponse = async (inviteId, action) => {
         try {
-            const [userRes, expRes, grpRes] = await Promise.all([
-                axios.get(`${API}/api/user/me`, { withCredentials: true }),
-                axios.get(`${API}/api/expenses`, { withCredentials: true }),
-                axios.get(`${API}/api/groups`, { withCredentials: true }),
-            ]);
-            if (userRes.data.success) setUser(userRes.data.data);
-            if (expRes.data.success) setExpenses(expRes.data.data);
-            if (grpRes.data.success) setGroups(grpRes.data.data);
+            await axios.post(
+                `${API}/api/groups/invites/${inviteId}/respond?action=${action}`,
+                {},
+                { withCredentials: true }
+            );
+            fetchAll();
         } catch (err) {
-            setMessage("Failed to load dashboard.");
+            console.error("Failed to respond to invite");
         }
     };
 
@@ -79,6 +96,26 @@ const DashboardPage = ({ username }) => {
                     <div className="dash-stat-sub">active groups</div>
                 </div>
             </div>
+
+            {invites.length > 0 && (
+                <div className="dash-invites">
+                    <div className="dash-card-title" style={{ marginBottom: "12px" }}>
+                        📬 Pending Invites ({invites.length})
+                    </div>
+                    {invites.map(inv => (
+                        <div key={inv.id} className="dash-invite-item">
+                            <div>
+                                <div className="dash-invite-group">{inv.groupName}</div>
+                                <div className="dash-invite-meta">Invited by {inv.invitedBy}</div>
+                            </div>
+                            <div className="dash-invite-actions">
+                                <button className="dash-accept-btn" onClick={() => handleInviteResponse(inv.id, "accept")}>Accept</button>
+                                <button className="dash-decline-btn" onClick={() => handleInviteResponse(inv.id, "decline")}>Decline</button>
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            )}
 
             <div className="dash-grid">
                 {/* Recent expenses */}

@@ -1,6 +1,9 @@
 package edu.cit.archival.studentexpensetracker.group;
 
 import edu.cit.archival.studentexpensetracker.auth.User;
+import edu.cit.archival.studentexpensetracker.group.AddMemberRequest;
+import edu.cit.archival.studentexpensetracker.group.GroupInvite;
+import edu.cit.archival.studentexpensetracker.group.GroupInviteRepository;
 import edu.cit.archival.studentexpensetracker.auth.UserRepository;
 import edu.cit.archival.studentexpensetracker.shared.ApiResponse;
 import jakarta.servlet.http.HttpSession;
@@ -19,14 +22,17 @@ public class GroupController {
     private final GroupRepository groupRepository;
     private final GroupMemberRepository groupMemberRepository;
     private final UserRepository userRepository;
+    private final GroupInviteRepository groupInviteRepository;
 
     public GroupController(GroupRepository groupRepository,
-            GroupMemberRepository groupMemberRepository,
-            UserRepository userRepository) {
-        this.groupRepository = groupRepository;
-        this.groupMemberRepository = groupMemberRepository;
-        this.userRepository = userRepository;
-    }
+                    GroupMemberRepository groupMemberRepository,
+                    GroupInviteRepository groupInviteRepository,
+                    UserRepository userRepository) {
+    this.groupRepository = groupRepository;
+    this.groupMemberRepository = groupMemberRepository;
+    this.groupInviteRepository = groupInviteRepository;
+    this.userRepository = userRepository;
+}
 
     @PostMapping
     public ResponseEntity<ApiResponse> createGroup(@RequestBody GroupRequest request,
@@ -105,6 +111,58 @@ public class GroupController {
         return ResponseEntity.ok(new ApiResponse(true, "Success", data));
     }
 
+    @PostMapping("/invites/{inviteId}/respond")
+    public ResponseEntity<ApiResponse> respondToInvite(@PathVariable Long inviteId,
+                                                        @RequestParam String action,
+                                                        HttpSession session) {
+        User user = getSessionUser(session);
+        if (user == null) return unauthorized();
+
+        GroupInvite invite = groupInviteRepository
+                .findByIdAndInvitedUser(inviteId, user).orElse(null);
+        if (invite == null) return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ApiResponse(false, "Invite not found"));
+
+        if (invite.getStatus() != GroupInvite.Status.PENDING) {
+            return ResponseEntity.badRequest()
+                    .body(new ApiResponse(false, "Invite already responded to"));
+        }
+
+        if ("accept".equalsIgnoreCase(action)) {
+            invite.setStatus(GroupInvite.Status.ACCEPTED);
+            groupInviteRepository.save(invite);
+            groupMemberRepository.save(new GroupMember(invite.getGroup(), user));
+            return ResponseEntity.ok(new ApiResponse(true, "Invite accepted"));
+        } else if ("decline".equalsIgnoreCase(action)) {
+            invite.setStatus(GroupInvite.Status.DECLINED);
+            groupInviteRepository.save(invite);
+            return ResponseEntity.ok(new ApiResponse(true, "Invite declined"));
+        }
+
+        return ResponseEntity.badRequest()
+                .body(new ApiResponse(false, "Invalid action. Use 'accept' or 'decline'"));
+    }
+
+    @GetMapping("/invites")
+    public ResponseEntity<ApiResponse> getMyInvites(HttpSession session) {
+        User user = getSessionUser(session);
+        if (user == null) return unauthorized();
+
+        List<GroupInvite> invites = groupInviteRepository
+                .findByInvitedUserAndStatus(user, GroupInvite.Status.PENDING);
+
+        List<Map<String, Object>> data = invites.stream()
+                .map(i -> Map.<String, Object>of(
+                        "id", i.getId(),
+                        "groupId", i.getGroup().getId(),
+                        "groupName", i.getGroup().getName(),
+                        "invitedBy", i.getInvitedBy().getName(),
+                        "createdAt", i.getCreatedAt().toString()))
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(new ApiResponse(true, "Success", data));
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse> updateGroup(@PathVariable Long id,
             @RequestBody GroupRequest request,
@@ -148,50 +206,51 @@ public class GroupController {
         return ResponseEntity.ok(new ApiResponse(true, "Group deleted"));
     }
 
-    @PostMapping("/{id}/members")
-    public ResponseEntity<ApiResponse> addMember(@PathVariable Long id,
-            @RequestBody AddMemberRequest request,
-            HttpSession session) {
+    @PostMapping("/{id}/invite")
+    public ResponseEntity<ApiResponse> inviteMember(@PathVariable Long id,
+                                                    @RequestBody AddMemberRequest request,
+                                                    HttpSession session) {
         User user = getSessionUser(session);
-        if (user == null)
-            return unauthorized();
+        if (user == null) return unauthorized();
 
         Group group = groupRepository.findById(id).orElse(null);
-        if (group == null)
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse(false, "Group not found"));
+        if (group == null) return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ApiResponse(false, "Group not found"));
 
         if (!groupMemberRepository.existsByGroupAndUser(group, user)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(new ApiResponse(false, "You are not a member of this group"));
         }
 
-        User newMember = userRepository.findByEmail(request.getEmail()).orElse(null);
-        if (newMember == null)
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse(false, "No user found with that email"));
+        User invitedUser = userRepository.findByEmail(request.getEmail()).orElse(null);
+        if (invitedUser == null) return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ApiResponse(false, "No user found with that email"));
 
-        if (groupMemberRepository.existsByGroupAndUser(group, newMember)) {
+        if (groupMemberRepository.existsByGroupAndUser(group, invitedUser)) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(new ApiResponse(false, "User is already a member of this group"));
         }
 
-        groupMemberRepository.save(new GroupMember(group, newMember));
-        return ResponseEntity.ok(new ApiResponse(true, "Member added"));
+        if (groupInviteRepository.existsByGroupAndInvitedUserAndStatus(
+                group, invitedUser, GroupInvite.Status.PENDING)) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(new ApiResponse(false, "Invite already sent to this user"));
+        }
+
+        groupInviteRepository.save(new GroupInvite(group, user, invitedUser));
+        return ResponseEntity.ok(new ApiResponse(true, "Invite sent successfully"));
     }
 
     @DeleteMapping("/{id}/members/{userId}")
     public ResponseEntity<ApiResponse> removeMember(@PathVariable Long id,
-            @PathVariable Long userId,
-            HttpSession session) {
+                                                    @PathVariable Long userId,
+                                                    HttpSession session) {
         User user = getSessionUser(session);
-        if (user == null)
-            return unauthorized();
+        if (user == null) return unauthorized();
 
         Group group = groupRepository.findById(id).orElse(null);
-        if (group == null)
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse(false, "Group not found"));
+        if (group == null) return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ApiResponse(false, "Group not found"));
 
         if (!group.getCreatedBy().getId().equals(user.getId())) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
@@ -199,18 +258,38 @@ public class GroupController {
         }
 
         User memberToRemove = userRepository.findById(userId).orElse(null);
-        if (memberToRemove == null)
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse(false, "User not found"));
+        if (memberToRemove == null) return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ApiResponse(false, "User not found"));
 
         GroupMember gm = groupMemberRepository.findByGroupAndUser(group, memberToRemove)
                 .orElse(null);
-        if (gm == null)
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse(false, "User is not a member of this group"));
+        if (gm == null) return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ApiResponse(false, "User is not a member of this group"));
 
         groupMemberRepository.delete(gm);
         return ResponseEntity.ok(new ApiResponse(true, "Member removed"));
+    }
+
+    @DeleteMapping("/{id}/leave")
+    public ResponseEntity<ApiResponse> leaveGroup(@PathVariable Long id, HttpSession session) {
+        User user = getSessionUser(session);
+        if (user == null) return unauthorized();
+
+        Group group = groupRepository.findById(id).orElse(null);
+        if (group == null) return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ApiResponse(false, "Group not found"));
+
+        if (group.getCreatedBy().getId().equals(user.getId())) {
+            return ResponseEntity.badRequest()
+                    .body(new ApiResponse(false, "Group creator cannot leave. Delete the group instead."));
+        }
+
+        GroupMember gm = groupMemberRepository.findByGroupAndUser(group, user).orElse(null);
+        if (gm == null) return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(new ApiResponse(false, "You are not a member of this group"));
+
+        groupMemberRepository.delete(gm);
+        return ResponseEntity.ok(new ApiResponse(true, "You have left the group"));
     }
 
     private User getSessionUser(HttpSession session) {
