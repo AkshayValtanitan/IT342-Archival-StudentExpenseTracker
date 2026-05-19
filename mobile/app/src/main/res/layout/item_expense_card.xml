@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_card"
+    android:padding="16dp"
+    android:orientation="vertical"
+    android:layout_marginBottom="10dp">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:layout_marginBottom="8dp">
+        <TextView android:id="@+id/tvDesc" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="Description" android:textSize="15sp"
+            android:textColor="@color/text_primary" android:fontFamily="sans-serif-medium"/>
+        <TextView android:id="@+id/tvAmount" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="-₱0.00"
+            android:textSize="15sp" android:textColor="@color/amount_red"
+            android:fontFamily="sans-serif-medium"/>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:layout_marginBottom="6dp">
+        <TextView android:id="@+id/tvCat" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="Category"
+            android:textSize="11sp" android:textColor="@color/primary"
+            android:background="@drawable/bg_badge_green"
+            android:paddingStart="8dp" android:paddingEnd="8dp"
+            android:paddingTop="3dp" android:paddingBottom="3dp"
+            android:layout_marginEnd="8dp"/>
+        <TextView android:id="@+id/tvType" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="PERSONAL"
+            android:textSize="11sp" android:textColor="@color/type_personal"
+            android:background="@drawable/bg_badge_blue"
+            android:paddingStart="8dp" android:paddingEnd="8dp"
+            android:paddingTop="3dp" android:paddingBottom="3dp"
+            android:layout_marginEnd="8dp"/>
+        <TextView android:id="@+id/tvDate" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="Date" android:textSize="12sp" android:textColor="@color/text_secondary"/>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical">
+            <TextView android:id="@+id/tvAddedBy" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text="By user"
+                android:textSize="12sp" android:textColor="@color/text_secondary"/>
+            <TextView android:id="@+id/tvGroup" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:text=""
+                android:textSize="12sp" android:textColor="@color/primary"
+                android:visibility="gone"/>
+        </LinearLayout>
+        <Button android:id="@+id/btnEdit" style="@style/BtnOutline"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Edit" android:textSize="12sp" android:padding="8dp"
+            android:layout_marginEnd="6dp"/>
+        <Button android:id="@+id/btnDelete" style="@style/BtnDanger"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="Delete" android:textSize="12sp" android:padding="8dp"/>
+    </LinearLayout>
+</LinearLayout>

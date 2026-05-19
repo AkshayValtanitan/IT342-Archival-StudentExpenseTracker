@@ -20,33 +20,33 @@ class RegisterActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         binding.btnRegister.setOnClickListener {
-            val username = binding.etUsername.text.toString().trim()
+            val name = binding.etName.text.toString().trim()
+            val email = binding.etEmail.text.toString().trim()
             val password = binding.etPassword.text.toString()
             val confirm = binding.etConfirmPassword.text.toString()
 
             when {
-                username.isEmpty() || password.isEmpty() || confirm.isEmpty() ->
+                name.isEmpty() || email.isEmpty() || password.isEmpty() || confirm.isEmpty() ->
                     showError("All fields are required")
+                !email.contains("@") ->
+                    showError("Enter a valid email address")
                 password.length < 6 ->
                     showError("Password must be at least 6 characters")
                 password != confirm ->
                     showError("Passwords do not match")
-                else -> register(username, password)
+                else -> register(name, email, password)
             }
         }
 
-        binding.btnGoToLogin.setOnClickListener {
-            finish() // go back to LoginActivity
-        }
+        binding.btnGoToLogin.setOnClickListener { finish() }
     }
 
-    private fun register(username: String, password: String) {
+    private fun register(name: String, email: String, password: String) {
         setLoading(true)
         lifecycleScope.launch {
             try {
-                val response = RetrofitClient.api.register(AuthRequest(username, password))
+                val response = RetrofitClient.api.register(AuthRequest(name = name, email = email, password = password))
                 if (response.isSuccessful && response.body()?.success == true) {
-                    // Registration done — go back to login
                     val intent = Intent(this@RegisterActivity, LoginActivity::class.java)
                     intent.flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
                     startActivity(intent)

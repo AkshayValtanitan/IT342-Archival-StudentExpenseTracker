@@ -20,15 +20,15 @@ class LoginActivity : AppCompatActivity() {
         setContentView(binding.root)
 
         binding.btnLogin.setOnClickListener {
-            val username = binding.etUsername.text.toString().trim()
+            val email = binding.etEmail.text.toString().trim()
             val password = binding.etPassword.text.toString()
 
-            if (username.isEmpty() || password.isEmpty()) {
+            if (email.isEmpty() || password.isEmpty()) {
                 showError("All fields are required")
                 return@setOnClickListener
             }
 
-            login(username, password)
+            login(email, password)
         }
 
         binding.btnGoToRegister.setOnClickListener {
@@ -36,14 +36,13 @@ class LoginActivity : AppCompatActivity() {
         }
     }
 
-    private fun login(username: String, password: String) {
+    private fun login(email: String, password: String) {
         setLoading(true)
         lifecycleScope.launch {
             try {
-                val response = RetrofitClient.api.login(AuthRequest(username, password))
+                val response = RetrofitClient.api.login(AuthRequest(email = email, password = password))
                 if (response.isSuccessful && response.body()?.success == true) {
                     val intent = Intent(this@LoginActivity, DashboardActivity::class.java)
-                    intent.putExtra("username", username)
                     intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                     startActivity(intent)
                 } else {

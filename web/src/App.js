@@ -1,12 +1,12 @@
 import React, { useState } from "react";
 import { BrowserRouter as Router, Routes, Route, Link, useNavigate } from "react-router-dom";
-import RegisterPage from "./pages/RegisterPage";
-import LoginPage from "./pages/LoginPage";
-import DashboardPage from "./pages/DashboardPage";
-import ExpensesPage from "./pages/ExpensesPage";
-import GroupsPage from "./pages/GroupsPage";
-import GroupDetailPage from "./pages/GroupDetailPage";
-import "./App.css";
+import RegisterPage from "./features/auth/RegisterPage";
+import LoginPage from "./features/auth/LoginPage";
+import DashboardPage from "./features/dashboard/DashboardPage";
+import ExpensesPage from "./features/expenses/ExpensesPage";
+import GroupsPage from "./features/groups/GroupsPage";
+import GroupDetailPage from "./features/groups/GroupDetailPage";
+import "./features/shared/App.css";
 
 function NavBar({ loggedInUser, onLogout }) {
     const navigate = useNavigate();
