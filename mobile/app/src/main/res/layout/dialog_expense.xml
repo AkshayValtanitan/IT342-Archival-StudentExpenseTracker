@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="DESCRIPTION" android:textSize="11sp"
+            android:textColor="@color/text_secondary" android:letterSpacing="0.08"
+            android:layout_marginBottom="6dp"/>
+        <EditText android:id="@+id/etDesc" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:hint="e.g. Jollibee lunch"
+            android:inputType="text" android:textSize="14sp"
+            android:background="@drawable/bg_card" android:padding="12dp"
+            android:layout_marginBottom="16dp"/>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="AMOUNT (₱)" android:textSize="11sp"
+            android:textColor="@color/text_secondary" android:letterSpacing="0.08"
+            android:layout_marginBottom="6dp"/>
+        <EditText android:id="@+id/etAmount" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:hint="0.00"
+            android:inputType="numberDecimal" android:textSize="14sp"
+            android:background="@drawable/bg_card" android:padding="12dp"
+            android:layout_marginBottom="16dp"/>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="DATE (YYYY-MM-DD)" android:textSize="11sp"
+            android:textColor="@color/text_secondary" android:letterSpacing="0.08"
+            android:layout_marginBottom="6dp"/>
+        <EditText android:id="@+id/etDate" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:hint="2026-05-07"
+            android:inputType="date" android:textSize="14sp"
+            android:background="@drawable/bg_card" android:padding="12dp"
+            android:layout_marginBottom="16dp"/>
+
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="CATEGORY" android:textSize="11sp"
+            android:textColor="@color/text_secondary" android:letterSpacing="0.08"
+            android:layout_marginBottom="6dp"/>
+        <Spinner android:id="@+id/spinnerCategory" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:background="@drawable/bg_card"
+            android:padding="12dp" android:layout_marginBottom="16dp"/>
+
+        <LinearLayout android:id="@+id/layoutType" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="TYPE" android:textSize="11sp"
+                android:textColor="@color/text_secondary" android:letterSpacing="0.08"
+                android:layout_marginBottom="6dp"/>
+            <Spinner android:id="@+id/spinnerType" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:background="@drawable/bg_card"
+                android:padding="12dp" android:layout_marginBottom="16dp"/>
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/layoutGroup" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:orientation="vertical"
+            android:visibility="gone">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="GROUP" android:textSize="11sp"
+                android:textColor="@color/text_secondary" android:letterSpacing="0.08"
+                android:layout_marginBottom="6dp"/>
+            <Spinner android:id="@+id/spinnerGroup" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:background="@drawable/bg_card"
+                android:padding="12dp" android:layout_marginBottom="16dp"/>
+        </LinearLayout>
+
+        <TextView android:id="@+id/tvError" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:textColor="@color/danger"
+            android:textSize="13sp" android:visibility="gone" android:layout_marginBottom="8dp"/>
+
+    </LinearLayout>
+</ScrollView>

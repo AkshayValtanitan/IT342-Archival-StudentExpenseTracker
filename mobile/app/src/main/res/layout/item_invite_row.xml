@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:gravity="center_vertical"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
+
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:orientation="vertical">
+        <TextView android:id="@+id/tvInviteGroup" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="Group name"
+            android:textSize="14sp" android:textColor="@color/primary"
+            android:fontFamily="sans-serif-medium"/>
+        <TextView android:id="@+id/tvInviteBy" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="Invited by"
+            android:textSize="12sp" android:textColor="@color/text_secondary"/>
+    </LinearLayout>
+
+    <Button android:id="@+id/btnAccept" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:text="Accept"
+        android:background="@drawable/btn_accept" android:textColor="@color/white"
+        android:textSize="12sp" android:padding="8dp" android:layout_marginEnd="6dp"/>
+
+    <Button android:id="@+id/btnDecline" android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:text="Decline"
+        android:background="@drawable/btn_decline" android:textColor="@color/danger"
+        android:textSize="12sp" android:padding="8dp"/>
+</LinearLayout>
